@@ -35,6 +35,7 @@ export const TIPOS = {
   Pan:      { c: "Comida", s: "Mercado",               m: { c: "Invitaciones", s: "Cafecito/Gula" } },
   Cine:     { c: "Entretenimiento",                    m: { c: "Invitaciones", s: "Planes" } },
   Polas:    { c: "Entretenimiento",                    m: { c: "Invitaciones", s: "Planes" } },
+  Ropa:     { c: "Compras", s: "Ropa",                 m: { c: "Invitaciones" } },
   Otro:     null,
 };
 
@@ -50,6 +51,7 @@ export const REGLAS = [
   [/OXXO|7 ELEVEN/i, "Mecato"],
   [/MULTIPLEX|CINEMATECA|LUMINA|CINE/i, "Cine"],
   [/RAPPI|BOLD|RESTAURANTE|REST |BURGER|HAMBURGUESA|PIZZA|WOK|TERIYAKI|TAQUERIA|PARRILLA|BISTRO|GASTRONOMIA|CITY ?U|DEJAMU|CORRAL|KITCHEN|MEALS|CEVICHER|HACIENDA SANTA BARBARA|PLAZA DE ANDRES|FOGON|PASTELERIA|WING/i, "comida"],
+  [/PIERRE DE AGOSTINY/i, "Ropa"],
 ];
 
 // Horas de corte para "comida" (formato 24 h, con decimales: 10.5 = 10:30).
