@@ -1,5 +1,6 @@
 import { TIPOS as T, CUENTAS, CUENTA_SMS, OTRA_PERSONA } from "./rules.js";
 import { parseSMS, comidaPorHora, textoCompartido } from "./parser.js";
+import { leerCompras, anotarCompra, resumirComercios, exportarReglas } from "./comercios.js";
 
 const BASE = "https://cashewapp.web.app/";
 const PAQUETE = "com.budget.tracker_app";
@@ -98,21 +99,71 @@ function render() {
   }
 }
 
+// ---------- Comercios sin regla ----------
+const CLAVE_COMERCIOS = "cashew-comercios";
+let compraActual = null; // la del SMS que está en pantalla, si su comercio no tiene regla
+function comprasGuardadas() { try { return leerCompras(localStorage.getItem(CLAVE_COMERCIOS)); } catch (e) { return []; } }
+function guardarCompra(c) {
+  try { localStorage.setItem(CLAVE_COMERCIOS, JSON.stringify(anotarCompra(comprasGuardadas(), c))); } catch (e) { return false; }
+  mostrarComercios();
+  return true;
+}
+// Al abrir Cashew queda anotado el tipo (y el título) que elegiste para ese comercio.
+function anotarEleccion() {
+  if (compraActual) guardarCompra({ ...compraActual, tipo: st.type, titulo: $("title").value.trim() });
+}
+function mostrarComercios() {
+  const l = resumirComercios(comprasGuardadas());
+  $("nuevos").hidden = !l.length;
+  $("nuevosN").textContent = l.length;
+  // textContent, no innerHTML: el nombre viene de un texto compartido.
+  $("nuevosLista").replaceChildren(...l.map((r) => {
+    const li = document.createElement("li");
+    li.textContent = `${r.comercio} · ${r.veces === 1 ? "1 vez" : r.veces + " veces"} · ${r.tipo || "sin tipo"}`;
+    return li;
+  }));
+}
+for (const id of ["acts", "splitGo"]) $(id).addEventListener("click", (e) => {
+  const a = e.target.closest("a"); if (a && a.getAttribute("aria-disabled") !== "true") anotarEleccion();
+});
+$("nuevosCopiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(exportarReglas(comprasGuardadas())); $("nuevosCopiar").textContent = "Copiado"; } catch (e) { $("nuevosCopiar").textContent = "No se pudo copiar"; }
+  setTimeout(() => ($("nuevosCopiar").textContent = "Copiar reglas"), 1500);
+});
+$("nuevosCompartir").hidden = !navigator.share;
+$("nuevosCompartir").addEventListener("click", () => {
+  navigator.share({ title: "Comercios nuevos", text: exportarReglas(comprasGuardadas()) }).catch(() => {});
+});
+$("nuevosVaciar").addEventListener("click", () => {
+  if (!confirm("¿Borrar los comercios guardados? Si no los has exportado, se pierden.")) return;
+  try { localStorage.removeItem(CLAVE_COMERCIOS); } catch (e) {}
+  compraActual = null;
+  mostrarComercios();
+});
+mostrarComercios();
+
 // ---------- SMS ----------
 function aplicarSMS() {
   const txt = $("sms").value;
+  compraActual = null;
   const p = parseSMS(txt);
   if (!p) { $("parsed").textContent = txt.trim() ? "No reconozco este SMS. Llena los campos a mano." : ""; return; }
   $("amount").value = p.monto.toLocaleString("es-CO");
   $("date").value = p.fecha;
   $("notes").value = `${p.comercio} · ${p.tarjeta}`;
   $("account").value = CUENTA_SMS;
+  let guardado = false;
+  if (!p.conRegla) {
+    compraActual = { comercio: p.comercio, fecha: p.fecha, monto: p.monto };
+    guardado = guardarCompra(compraActual);
+  }
   const [y, mo, d] = p.fecha.slice(0, 10).split("-");
   $("parsed").textContent = [
     p.comercio, money(p.monto), p.tarjeta,
     `${d}/${mo}` + (p.horaOk ? " " + p.horaTexto : ""),
     p.horaOk ? "" : "La hora llegó incompleta: revisa la fecha y el tipo",
     p.aviso,
+    guardado ? "Comercio sin regla: quedó guardado para exportar" : "",
   ].filter(Boolean).join(" · ");
   setType(p.tipo);
 }
@@ -120,6 +171,7 @@ $("sms").addEventListener("input", aplicarSMS);
 $("clear").addEventListener("click", () => {
   for (const id of ["sms", "amount", "notes", "mine"]) $(id).value = "";
   $("parsed").textContent = "";
+  compraActual = null;
   $("date").value = nowLocal();
   setType(comidaPorHora(horaActual()));
   $("sms").focus();

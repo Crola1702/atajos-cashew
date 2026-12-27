@@ -27,7 +27,7 @@ jobs:
       - name: Armar sitio
         run: |
           mkdir _site
-          cp -r index.html app.js parser.js rules.js sw.js manifest.webmanifest icons fonts _site/
+          cp -r index.html app.js parser.js comercios.js rules.js sw.js manifest.webmanifest icons fonts _site/
           # Versión de caché = commit corto; cada push dispara el aviso de versión nueva.
           sed -i "s/const VERSION = \"dev\";/const VERSION = \"${GITHUB_SHA::7}\";/" _site/sw.js
           grep -q "const VERSION = \"${GITHUB_SHA::7}\";" _site/sw.js

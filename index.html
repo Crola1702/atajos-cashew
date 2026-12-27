@@ -109,6 +109,26 @@ input,select,textarea{font:inherit;font-size:16px;width:100%;color:var(--ink);ba
 </section>
 
 <style>
+.nuevos{margin-top:24px;border:2px solid var(--line);border-radius:16px;padding:0 16px}
+.nuevos[hidden],.nuevos [hidden]{display:none}
+.nuevos summary{font-weight:800;font-size:17px;padding:12px 0;min-height:44px;cursor:pointer}
+.nuevos p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.nuevos ul{margin:0 0 14px;padding-left:20px;font-size:15px;overflow-wrap:anywhere}
+.nuevos .btns{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px}
+.nuevos button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+</style>
+<details class="nuevos" id="nuevos" hidden>
+  <summary>Comercios sin regla (<span id="nuevosN">0</span>)</summary>
+  <p>Se guardan solo en este celular. Expórtalos como líneas listas para REGLAS en rules.js; al publicar la regla, el comercio sale de esta lista.</p>
+  <ul id="nuevosLista"></ul>
+  <div class="btns">
+    <button type="button" id="nuevosCopiar">Copiar reglas</button>
+    <button type="button" id="nuevosCompartir">Compartir</button>
+    <button type="button" id="nuevosVaciar">Vaciar</button>
+  </div>
+</details>
+
+<style>
 .foot{margin-top:24px;font-size:14px;color:var(--mut)}
 .foot button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin-bottom:10px}
 .foot code{overflow-wrap:anywhere;font-size:12px;display:block;background:var(--soft);padding:8px;border-radius:8px}

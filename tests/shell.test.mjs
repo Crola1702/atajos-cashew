@@ -34,3 +34,8 @@ test("sin llamadas a terceros en el HTML", () => {
   const html = readFileSync(new URL("index.html", root), "utf8");
   assert.doesNotMatch(html, /googleapis|gstatic|https?:\/\/(?!cashewapp\.web\.app)/);
 });
+
+test("el workflow publica todos los módulos que precachea el service worker", () => {
+  const cp = readFileSync(new URL(".github/workflows/pages.yml", root), "utf8").match(/cp -r (.+) _site\//)[1].split(" ");
+  for (const [, js] of sw.matchAll(/"\.\/([\w-]+\.js)"/g)) assert.ok(cp.includes(js), `pages.yml no copia ${js}`);
+});

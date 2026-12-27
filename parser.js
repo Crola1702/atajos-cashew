@@ -29,6 +29,10 @@ export function comidaPorHora(hora) {
   return hora < CORTE_DESAYUNO ? "Desayuno" : hora < CORTE_ALMUERZO ? "Almuerzo" : "Cena";
 }
 
+export function tieneRegla(comercio) {
+  return REGLAS.some(([rx]) => rx.test(comercio));
+}
+
 export function tipoPorComercio(comercio, hora) {
   const r = REGLAS.find(([rx]) => rx.test(comercio));
   const k = r ? r[1] : "Otro";
@@ -54,6 +58,7 @@ export function parseSMS(texto) {
     horaOk: !!hm,
     horaTexto: hm ? `${hm.h}:${pad(hm.m)}` : "",
     tipo: tipoPorComercio(comercio, horaDec),
+    conRegla: tieneRegla(comercio),
     aviso,
   };
 }

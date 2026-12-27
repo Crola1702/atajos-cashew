@@ -11,6 +11,7 @@ aparte de cargarse a sí misma.
 |---|---|
 | `rules.js` | **Lo que vas a editar**: cuentas, tipos y categorías, reglas de comercios, horas de corte |
 | `parser.js` | Parser del SMS y utilidades puras (se prueba en Node) |
+| `comercios.js` | Comercios sin regla: resumen y exportación (se prueba en Node) |
 | `app.js` | Interfaz, enlaces de Cashew, share target, registro del service worker |
 | `index.html` | Marcado y estilos |
 | `sw.js` | Service worker: cache-first; `VERSION` la pone el workflow con el commit |
@@ -60,6 +61,28 @@ Todo está en `rules.js`:
 Prueba antes de subir: `npm test`. Si agregas un comercio importante, agrega un caso
 en `tests/parser.test.mjs`.
 
+## Comercios sin regla
+
+Cuando llega un SMS de un comercio que ninguna regla reconoce, la app lo guarda en el
+celular. Al abrir Cashew con uno de los botones también anota el tipo y el título que
+tenías puestos. No hace falta exportar nada desde Cashew.
+
+En **Comercios sin regla** (aparece cuando hay alguno), **Copiar reglas** o **Compartir**
+produce líneas listas para el final de `REGLAS`:
+
+```js
+  [/^LA CONCHA DE LA LORA$/i, "comida"], // 3 veces · última 2026-09-25
+  // [/^TIENDA X$/i, "?"], // 1 vez · última 2026-10-02 · títulos: Regalo
+```
+
+- El tipo es el que más elegiste; Desayuno, Almuerzo y Cena salen como `"comida"`.
+- Las que salen comentadas con `"?"` son las que dejaste en Otro: la app no ve la
+  categoría que eliges dentro de Cashew. Pon el tipo a mano o crea uno en `TIPOS`.
+- La regla busca el nombre exacto. Acórtala si el comercio cambia de nombre por sede.
+- Al publicar la regla, el comercio sale solo de la lista. **Vaciar** los borra todos.
+- La exportación no lleva montos, pero sí nombres, fechas y títulos: el repo es público,
+  así que quita los comentarios que no quieras publicar.
+
 ## Publicar cambios
 
 ```bash
@@ -73,5 +96,6 @@ La app instalada muestra **"Nueva versión disponible, toca para recargar"** al 
 ## Preferencias
 
 Se guardan en `localStorage` con las mismas claves de la versión anterior:
-`cashew-acct`, `cashew-mode`, `cashew-review`. Como el origen cambia (de claude.ai a
+`cashew-acct`, `cashew-mode`, `cashew-review`. Los comercios sin regla van en
+`cashew-comercios`; se pierden si borras los datos del sitio en Chrome. Como el origen cambia (de claude.ai a
 github.io), la primera vez hay que elegirlas de nuevo.
